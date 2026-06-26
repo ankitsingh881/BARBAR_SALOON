@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Book Appointment</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+    <div class="container py-5" style="max-width: 800px;">
+        <div class="card shadow-sm p-4">
+            <h2 class="text-center mb-4">Book Your Grooming Slot</h2>
+            <a href="{% url 'home' %}" class="btn btn-sm btn-secondary mb-4">← Back to Home</a>
+            
+            <form method="GET" class="row g-3 bg-white p-3 border rounded mb-4">
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Choose Barber</label>
+                    <select name="barber" class="form-select" required>
+                        <option value="">Select...</option>
+                        {% for b in barbers %}
+                            <option value="{{ b.id }}" {% if selected_barber == b.id|slugify %}selected{% endif %}>{{ b }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label fw-semibold">Choose Date</label>
+                    <input type="date" name="date" class="form-control" value="{{ selected_date }}" required>
+                </div>
+                <div class="col-md-4 d-flex align-items-end">
+                    <button type="submit" class="btn btn-dark w-100">Check Available Slots</button>
+                </div>
+            </form>
+
+            {% if selected_barber and selected_date %}
+                <h4 class="mt-4 mb-3">Available Slots for Selected Date</h4>
+                
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="barber" value="{{ selected_barber }}">
+                    <input type="hidden" name="date" value="{{ selected_date }}">
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold">Select Service</label>
+                        <select name="service" class="form-select" required>
+                            {% for s in services %}
+                                <option value="{{ s.id }}">{{ s.name }} (₹{{ s.price }} - {{ s.duration_minutes }} mins)</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label fw-semibold mb-3">Select Timeslot (30-min window)</label>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for slot in slots %}
+                                {% if slot.available %}
+                                    <input type="radio" class="btn-check" name="time" id="time_{{ slot.time }}" value="{{ slot.time }}" required>
+                                    <label class="btn btn-outline-primary px-3 py-2" for="time_{{ slot.time }}">{{ slot.time }}</label>
+                                {% else %}
+                                    <button type="button" class="btn btn-secondary opacity-50 px-3 py-2" disabled>{{ slot.time }} (Booked)</button>
+                                {% endif %}
+                            {% empty %}
+                                <p class="text-danger">Is din koi slot khali nahi hai ya timing over ho chuki h.</p>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-success btn-lg w-100 shadow-sm">Confirm My Booking</button>
+                </form>
+            {% endif %}
+        </div>
+    </div>
+
+</body>
+</html>

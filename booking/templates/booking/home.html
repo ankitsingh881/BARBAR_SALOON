@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Barber Salon | Welcome</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+</head>
+<body class="bg-light">
+
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-5">
+        <div class="container">
+            <a class="navbar-brand" href="{% url 'home' %}">💈 Royal Barber Salon</a>
+            <div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'user_dashboard' %}" class="btn btn-outline-light me-2">Dashboard</a>
+                    <form action="{% url 'logout' %}" method="post" class="d-inline">
+                        {% csrf_token %}
+                        <button type="submit" class="btn btn-danger">Logout</button>
+                    </form>
+                {% else %}
+                    <a href="{% url 'login' %}" class="btn btn-outline-light">Login</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <div class="container text-center mb-5">
+        <h1 class="display-4 fw-bold">Premium Grooming for Gentlemen</h1>
+        <p class="lead text-muted">Apna manpasand slot chuneyin aur booking karein bina kisi bheed ke.</p>
+        <a href="{% url 'book_appointment' %}" class="btn btn-primary btn-lg mt-3">Book an Appointment Now</a>
+    </div>
+
+    <div class="container">
+        <h3 class="mb-4 text-center">Our Premium Services</h3>
+        <div class="row g-4 justify-content-center">
+            {% for service in services %}
+            <div class="col-md-4">
+                <div class="card h-100 shadow-sm">
+                    <div class="card-body text-center">
+                        <h5 class="card-title fw-bold">{{ service.name }}</h5>
+                        <p class="card-text text-muted">{{ service.description }}</p>
+                        <p class="text-secondary">🕒 {{ service.duration_minutes }} mins</p>
+                        <h4 class="text-success fw-bold">₹{{ service.price }}</h4>
+                    </div>
+                </div>
+            </div>
+            {% empty %}
+            <p class="text-center">No services available right now.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+</body>
+</html>
